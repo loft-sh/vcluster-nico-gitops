@@ -84,7 +84,7 @@ spec:
   chart:
     spec:
       chart: temporal
-      version: 2.4.0-vcluster.rc5.1.g3d8bdad7
+      version: 2.4.0-rc.11.vcluster.5
       sourceRef:
         kind: HelmRepository
         name: nico
@@ -158,7 +158,7 @@ spec:
   chart:
     spec:
       chart: nico-rest
-      version: 2.4.0-vcluster.rc5.1.g3d8bdad7
+      version: 2.4.0-rc.11.vcluster.5
       sourceRef:
         kind: HelmRepository
         name: nico
@@ -267,5 +267,39 @@ spec:
     targetPath: org
   - kind: ConfigMap
     name: gitops-overrides-nico-provider
+    valuesKey: values.yaml
+    optional: true
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: dpu-cluster
+  namespace: flux-system
+spec:
+  interval: 10m
+  releaseName: dpu-cluster
+  targetNamespace: vcluster-platform
+  storageNamespace: vcluster-platform
+  chart:
+    spec:
+      chart: ./charts/dpu-cluster
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: vcluster-nico-gitops
+  install:
+    createNamespace: true
+    timeout: 15m
+    remediation:
+      retries: 3
+  upgrade:
+    timeout: 15m
+    remediation:
+      retries: 3
+  dependsOn:
+  - name: vcluster-platform
+  valuesFrom:
+  - kind: ConfigMap
+    name: gitops-overrides-dpu-cluster
     valuesKey: values.yaml
     optional: true
