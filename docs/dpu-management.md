@@ -27,6 +27,23 @@ Choose `num_of_vfs` before onboarding DPUs. Changing it later reprovisions every
 
 DPF uses the site BMC root credential from Vault at `<kv>/machines/bmc/site/root`.
 
+## BFB and DTS versions
+
+NICo `v2.4.0` provisions BF3 DPUs with BFB `3.6.0-86_26.10` and installs DTS chart `1.27.8`. Earlier builds used BFB `3.4.1-12_26.04` and DTS `1.25.5`. To keep a site on those, pin both in `nicoApiSiteConfig` in `overrides/nico.yaml`:
+
+```toml
+[dpf.deployments.bf3]
+bfb_url = "https://content.mellanox.com/BlueField/BFBs/Ubuntu24.04/bf-bundle-3.4.1-12_26.04_ubuntu-24.04_64k_prod.bfb"
+flavor_name = "carbide-dpu-flavor"
+deployment_name = "nico-deployment-v2"
+node_label_key = "carbide.nvidia.com/controlled.node.v2"
+
+[dpf.services.dts]
+helm_version = "1.25.5"
+```
+
+A `[dpf.deployments.bf3]` block needs all four keys. The last three are NICo's defaults.
+
 ## DPU cluster
 
 | Item | Value |
