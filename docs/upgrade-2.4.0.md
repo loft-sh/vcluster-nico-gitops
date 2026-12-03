@@ -41,6 +41,16 @@ ls -l /etc/ssl/certs/ca-certificates.crt
 
 The file is `195453` bytes on BMC firmware `BF-26.04-8`. A factory reset also clears the overlay, but it resets the BMC's network settings and password too.
 
+Then make sure each DPU BMC keeps the right time. DPF `v30.0.0` reaches the BMC over mTLS with a client certificate it reissues at the upgrade, and a BMC whose clock is behind that certificate's start date answers 401. BFB 3.6.0 updates the BMC firmware, and a BMC that comes back with NTP off starts from its build date after every power cycle. Turn NTP on with the site's NTP service (NICo's `nico-ntp-external-*` addresses):
+
+```bash
+curl -sk -u root:<password> -X PATCH -H 'Content-Type: application/json' \
+  -d '{"NTP":{"ProtocolEnabled":true,"NTPServers":["<ntp-1>","<ntp-2>","<ntp-3>"]}}' \
+  https://<dpu-bmc>/redfish/v1/Managers/Bluefield_BMC/NetworkProtocol
+```
+
+`timedatectl` on the BMC then shows `System clock synchronized: yes`. Check it again after the BFB 3.6.0 install in step 8, because the BMC firmware update can turn NTP off.
+
 ## 3. Delete the Lenovo migration row
 
 A site that ran our builds `v2.4.0-rc.11.vcluster.1` to `.12` has NICo Core migration row 20261108004831. `v2.4.0` doesn't ship it, and `nico-api` stops with `VersionMissing(20261108004831)` while the row is there. Delete it right before step 7:
@@ -94,17 +104,29 @@ Move the chart and image to `v30.0.0`. Wait for `status.version` `v30.0.0` with 
 
 ## 7. NICo 2.4.0 with its DPU defaults
 
+Check one DPU of each board family on BFB 3.6.0 first. On a BlueField-3 that `bffamily` reports as `Moonraker`, BFB 3.6.0's UEFI 4.17 exposes only I2C bus `i2c-1`, while the board's IPMB slave bus is `i2c-5`. The DPU's `mlx_ipmid` then fails ("Could not open ipmi device"), the BMC never gets `DPU_BSP`, and DPF stops the DPU in DPU Cluster Config with `DPU BSP version  was not updated`. Keep such sites on BFB 3.4.1, HBN 3.4 and DTS 1.25.5 with the pins in [BFB, HBN and DTS versions](dpu-management.md#bfb-hbn-and-dts-versions). DPF `v30.0.0` runs them; the pins only change the DPUs.
+
 Roll NICo `v2.4.0` with no BFB, HBN or DTS pins. It deploys BFB `3.6.0-86_26.10`, HBN `3.6.0` and DTS `1.27.8`. Weave runs only on BlueField-4 Astra.
 
 NVIDIA's `doca-hbn` 3.6.0 chart takes `docaHbn.extraEnv` and `additionalInitContainers` itself, so a site chart for those is no longer needed.
 
 ## 8. Reprovision one free host at a time
 
-The new BFB makes every DPU out of date, and DPF reinstalls each one. A reinstall takes the host's network down, so free the host first. Do one host, verify it, then the next.
+The new BFB makes every DPU out of date. NICo holds each DPU's maintenance hold until it is reprovisioned, so reprovision one free host at a time:
+
+```bash
+nico-admin-cli dpu reprovision set --id <dpu-machine-id> --update-message "BFB 3.6.0"
+```
+
+The first 3.6.0 install also flashes the DPU BMC and CEC and reboots them. Watch for two stalls:
+- The DPU stays in `OS Installing` with BootProgress `OsStarting` and the DPU system `PoweringOn` after the BMC reboot. The Arm needs a host power cycle: `nico-admin-cli bmc-machine admin-power-control --machine <host-id> --action force-off`, then `--action on`.
+- DPF logs HTTP 401 for the DPU BMC. Its clock is behind; check NTP (step 2) and set the time.
+
+The DPU then joins the DPU cluster with kubelet `v1.34.13` and returns to Ready. A reinstall takes the host's network down, so verify each host before the next.
 
 ## 9. Verify
 
-- `kubectl -n dpf-operator-system get dpu`: every DPU `Ready`, on the 3.6.0 BFB.
+- `kubectl -n dpf-operator-system get dpu`: every DPU `Ready`, on BFB 3.6.0 (or 3.4.1 where pinned).
 - The DPU joined the DPU cluster: `kubectl get nodes` in the vCluster.
 - Every DPUService `Ready`.
 - The host is Ready in NICo with no health alerts, BGP Established on both ports.
