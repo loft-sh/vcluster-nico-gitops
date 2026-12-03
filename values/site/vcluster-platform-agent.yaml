@@ -4,4 +4,4 @@ tokenSecretRef:
 imageRef:
   registry: ghcr.io
   repository: loft-sh/vcluster-platform-experimental
-  tag: 5.0.0-rc.1-next.exp.8
+  tag: 5.0.0-rc.1-next.exp.35
