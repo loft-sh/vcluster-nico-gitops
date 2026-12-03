@@ -50,6 +50,8 @@ DPF `v30.0.0` requires `deploymentMode` in the DPFOperatorConfig. The `dpf-confi
 
 `v2.4.0` also moves the DPU BFB, HBN and DTS defaults. See [BFB, HBN and DTS versions](dpu-management.md#bfb-hbn-and-dts-versions).
 
+To move a running DPU site, follow [Upgrade a DPU site to NICo 2.4.0 and DPF v30.0.0](upgrade-2.4.0.md).
+
 ## vCluster Platform
 
-The global Platform and each site's agent run `ghcr.io/loft-sh/vcluster-platform-experimental:5.0.0-rc.1-next.exp.35` on the stock `5.0.0-rc.1` chart. Both are in `versions.yaml`. For the stock build, set `image` to `ghcr.io/loft-sh/vcluster-platform:5.0.0-rc.1` and run the generator.
+The global Platform and each site's agent run `ghcr.io/loft-sh/vcluster-platform-experimental:5.0.0-rc.1-next.exp.38` on the stock `5.0.0-rc.1` chart. Both are in `versions.yaml`. For the stock build, set `image` to `ghcr.io/loft-sh/vcluster-platform:5.0.0-rc.1` and run the generator.

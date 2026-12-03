@@ -61,7 +61,7 @@ helm_version = "1.25.5"
 | Item | Value |
 |---|---|
 | vCluster | `dpu-cluster-<cluster>` in the Platform project `default`, namespace `dpu-cluster` on the site |
-| Versions | vCluster chart `0.38.0`, Kubernetes `v1.34.13`, from `versions.yaml` |
+| Versions | vCluster chart `0.38.0`, Kubernetes `v1.36.6`, from `versions.yaml` |
 | API | `https://<endpoint>:443` |
 | DPUCluster | `carbide-dpf-cluster`, type `static` |
 | Kubeconfig | `dpf-operator-system/carbide-dpf-cluster-vcluster-admin`, key `super-admin.conf` |
@@ -72,6 +72,7 @@ helm_version = "1.25.5"
 - CoreDNS listens on `1053`, the port vCluster's kube-dns targets.
 - Konnectivity is off. The API server reaches DPU kubelets on port `10250`, so logs and exec work.
 - Auto-upgrade, flannel, local-path and the cloud controller are off. DPF installs flannel and multus.
+- The kubelet config leaves out `crashLoopBackOff` and `imagePullCredentialsVerificationPolicy` and turns off `KubeletCrashLoopBackOffMax` and `KubeletEnsureSecretPulledImages`, as DPF does for its own clusters. A v1.34 DPU kubelet refuses both fields with those gates at their default.
 
 ## Move a Kamaji site to the vCluster
 
