@@ -10,6 +10,19 @@ NICo `v2.4.0` targets DPF `v30.0.0`. DPF `v30.0.0` upgrades only from `v26.8.x` 
 | 6 | `v30.0.0` | `v1.36` | earlier build | none: fix forward |
 | 7-8 | `v30.0.0` | `v1.36` | `v2.4.0` | NICo only: earlier tags plus the database backup |
 
+## Before you start
+
+Check every DPU BMC and one DPU of each board family:
+
+| Check | How | Pass |
+|---|---|---|
+| BMC CA bundle | `ls -l /etc/ssl/certs/ca-certificates.crt` as `root` on the BMC | the file exists (step 2) |
+| BMC clock | Redfish `Managers/Bluefield_BMC/NetworkProtocol` | `NTP.ProtocolEnabled` true with the site's servers (step 2) |
+| Board family | `bffamily` on the DPU OS | anything but `Moonraker` for BFB 3.6.0 (step 7) |
+| DPU UEFI | Redfish `UpdateService/FirmwareInventory/DPU_UEFI` | recorded, to compare after the BFB install |
+
+A `Moonraker` DPU stays on BFB 3.4.1, HBN 3.4 and DTS 1.25.5 under DPF `v30.0.0`.
+
 ## 1. Back up
 
 - Dump the NICo Core database (`nico`) and the REST databases (`nico_rest`, `temporal`, `temporal_visibility`) with `pg_dump -Fc`. Check each file with `pg_restore --list`.
