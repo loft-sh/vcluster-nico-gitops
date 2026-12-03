@@ -11,7 +11,7 @@ vault:
   chart: 0.34.1
   image: 2.1.2
 dpf:
-  operator: v26.4.0
+  operator: v30.0.0
   argo-cd: 9.4.1
   maintenance-operator: 0.3.0
   node-feature-discovery: 0.18.3

@@ -42,7 +42,13 @@ That row is the Lenovo SR680a V3 validation test migration, which this build dro
 
 Our builds on NICo `v2.4.0-rc.1` shipped NICo Core migrations 20261026003843, 20261026040000 and 20261102120000. A site that applied them removes those rows too.
 
-`v2.4.0` also moves the DPU BFB and DTS defaults. See [BFB and DTS versions](dpu-management.md#bfb-and-dts-versions).
+## DPF
+
+NICo `v2.4.0` targets DPF `v30.0.0` ([#9434](https://github.com/dsx-ai-factory/infra-controller/pull/9434)). `versions.yaml` pins the DPF operator at `v30.0.0`. A site that keeps DPF `v26.4.0` runs a mix NICo `v2.4.0` doesn't support.
+
+DPF `v30.0.0` requires `deploymentMode` in the DPFOperatorConfig. The `dpf-config` chart sets `zero-trust`, the mode for Redfish provisioning. It can't change once set.
+
+`v2.4.0` also moves the DPU BFB, HBN and DTS defaults. See [BFB, HBN and DTS versions](dpu-management.md#bfb-hbn-and-dts-versions).
 
 ## vCluster Platform
 

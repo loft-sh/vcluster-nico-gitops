@@ -2,4 +2,4 @@ enableNodeFeatureRules: false
 controllerManager:
   image:
     repository: nvcr.io/nvidia/doca/dpf-system
-    tag: v26.4.0
+    tag: v30.0.0
