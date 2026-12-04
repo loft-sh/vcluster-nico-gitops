@@ -6,6 +6,9 @@ metadata:
   name: dpfoperatorconfig
   namespace: {{ .Values.namespace }}
 spec:
+  deploymentMode: zero-trust
+  security:
+    privilegedPodEnforcement: false
   dpuDetector:
     disable: true
   provisioningController:

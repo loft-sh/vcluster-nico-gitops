@@ -27,12 +27,41 @@ Choose `num_of_vfs` before onboarding DPUs. Changing it later reprovisions every
 
 DPF uses the site BMC root credential from Vault at `<kv>/machines/bmc/site/root`.
 
+## BFB, HBN and DTS versions
+
+| | NICo `v2.4.0` default | `Moonraker` BlueField-3 | Earlier builds |
+|---|---|---|---|
+| BF3 BFB | `3.6.0-86_26.10` | `3.5.0-89_26.07` | `3.4.1-12_26.04` |
+| HBN chart and image | `3.6.0`, `3.6.0-doca3.6.0` | `3.4.0`, `3.4.0-doca3.4.0` | `3.4.0`, `3.4.0-doca3.4.0` |
+| DTS chart | `1.27.8` | `1.25.5` | `1.25.5` |
+
+BFB 3.6.0's UEFI 4.17 drops the IPMB bus `i2c-5` on a `Moonraker` BlueField-3, so its DPU never reports its OS version to the BMC and DPF's firmware check blocks it. Pin all three in `nicoApiSiteConfig` in `overrides/nico.yaml`:
+
+```toml
+[dpf.deployments.bf3]
+bfb_url = "https://content.mellanox.com/BlueField/BFBs/Ubuntu24.04/bf-bundle-3.5.0-89_26.07_ubuntu-24.04_64k_prod.bfb"
+flavor_name = "carbide-dpu-flavor"
+deployment_name = "nico-deployment-v2"
+node_label_key = "carbide.nvidia.com/controlled.node.v2"
+
+[dpf.services.doca_hbn]
+helm_version = "3.4.0"
+docker_image_tag = "3.4.0-doca3.4.0"
+
+[dpf.services.dts]
+helm_version = "1.25.5"
+```
+
+- `bfb_url` sits in `[dpf.deployments.bf3]`. A written block needs all four keys. The last three are NICo's defaults.
+- `helm_version` and `docker_image_tag` sit in `[dpf.services.<service>]`, here `doca_hbn` and `dts`. Each entry overlays NICo's defaults, so its other fields stay.
+- NICo's `crates/api-core/src/cfg/README.md` lists every key, under `DpfConfig` and `DpfDeploymentConfig`.
+
 ## DPU cluster
 
 | Item | Value |
 |---|---|
 | vCluster | `dpu-cluster-<cluster>` in the Platform project `default`, namespace `dpu-cluster` on the site |
-| Versions | vCluster chart `0.38.0`, Kubernetes `v1.34.13`, from `versions.yaml` |
+| Versions | vCluster chart `0.38.0`, Kubernetes `v1.36.6`, from `versions.yaml` |
 | API | `https://<endpoint>:443` |
 | DPUCluster | `carbide-dpf-cluster`, type `static` |
 | Kubeconfig | `dpf-operator-system/carbide-dpf-cluster-vcluster-admin`, key `super-admin.conf` |
@@ -43,6 +72,7 @@ DPF uses the site BMC root credential from Vault at `<kv>/machines/bmc/site/root
 - CoreDNS listens on `1053`, the port vCluster's kube-dns targets.
 - Konnectivity is off. The API server reaches DPU kubelets on port `10250`, so logs and exec work.
 - Auto-upgrade, flannel, local-path and the cloud controller are off. DPF installs flannel and multus.
+- The kubelet config leaves out `crashLoopBackOff` and `imagePullCredentialsVerificationPolicy` and turns off `KubeletCrashLoopBackOffMax` and `KubeletEnsureSecretPulledImages`, as DPF does for its own clusters. A v1.34 DPU kubelet refuses both fields with those gates at their default.
 
 ## Move a Kamaji site to the vCluster
 
