@@ -21,7 +21,7 @@ Check every DPU BMC and one DPU of each board family:
 | Board family | `bffamily` on the DPU OS | anything but `Moonraker` for BFB 3.6.0 (step 7) |
 | DPU UEFI | Redfish `UpdateService/FirmwareInventory/DPU_UEFI` | recorded, to compare after the BFB install |
 
-A `Moonraker` DPU stays on BFB 3.4.1, HBN 3.4 and DTS 1.25.5 under DPF `v30.0.0`.
+A `Moonraker` DPU runs BFB 3.5.0, HBN 3.4 and DTS 1.25.5 under DPF `v30.0.0`.
 
 ## 1. Back up
 
@@ -117,7 +117,7 @@ Move the chart and image to `v30.0.0`. Wait for `status.version` `v30.0.0` with 
 
 ## 7. NICo 2.4.0 with its DPU defaults
 
-Check one DPU of each board family on BFB 3.6.0 first. On a BlueField-3 that `bffamily` reports as `Moonraker`, BFB 3.6.0's UEFI 4.17 exposes only I2C bus `i2c-1`, while the board's IPMB slave bus is `i2c-5`. The DPU's `mlx_ipmid` then fails ("Could not open ipmi device"), the BMC never gets `DPU_BSP`, and DPF stops the DPU in DPU Cluster Config with `DPU BSP version  was not updated`. Keep such sites on BFB 3.4.1, HBN 3.4 and DTS 1.25.5 with the pins in [BFB, HBN and DTS versions](dpu-management.md#bfb-hbn-and-dts-versions). DPF `v30.0.0` runs them; the pins only change the DPUs.
+Check one DPU of each board family on BFB 3.6.0 first. On a BlueField-3 that `bffamily` reports as `Moonraker`, BFB 3.6.0's UEFI 4.17 exposes only I2C bus `i2c-1`, while the board's IPMB slave bus is `i2c-5`. The DPU's `mlx_ipmid` then fails ("Could not open ipmi device"), the BMC never gets `DPU_BSP`, and DPF stops the DPU in DPU Cluster Config with `DPU BSP version  was not updated`. BFB 3.5.0's UEFI 4.16 keeps `i2c-5`, so put such sites on BFB 3.5.0, HBN 3.4 and DTS 1.25.5 with the pins in [BFB, HBN and DTS versions](dpu-management.md#bfb-hbn-and-dts-versions). DPF `v30.0.0` runs them; the pins only change the DPUs. The 3.5.0 install also flashes the DPU BMC to BF-26.07-8, so it needs the host power cycle in step 8.
 
 Roll NICo `v2.4.0` with no BFB, HBN or DTS pins. It deploys BFB `3.6.0-86_26.10`, HBN `3.6.0` and DTS `1.27.8`. Weave runs only on BlueField-4 Astra.
 
@@ -139,7 +139,7 @@ The DPU then joins the DPU cluster with kubelet `v1.34.13` and returns to Ready.
 
 ## 9. Verify
 
-- `kubectl -n dpf-operator-system get dpu`: every DPU `Ready`, on BFB 3.6.0 (or 3.4.1 where pinned).
+- `kubectl -n dpf-operator-system get dpu`: every DPU `Ready`, on BFB 3.6.0 (or 3.5.0 where pinned).
 - The DPU joined the DPU cluster: `kubectl get nodes` in the vCluster.
 - Every DPUService `Ready`.
 - The host is Ready in NICo with no health alerts, BGP Established on both ports.

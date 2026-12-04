@@ -29,17 +29,17 @@ DPF uses the site BMC root credential from Vault at `<kv>/machines/bmc/site/root
 
 ## BFB, HBN and DTS versions
 
-| | NICo `v2.4.0` default | Earlier builds |
-|---|---|---|
-| BF3 BFB | `3.6.0-86_26.10` | `3.4.1-12_26.04` |
-| HBN chart and image | `3.6.0`, `3.6.0-doca3.6.0` | `3.4.0`, `3.4.0-doca3.4.0` |
-| DTS chart | `1.27.8` | `1.25.5` |
+| | NICo `v2.4.0` default | `Moonraker` BlueField-3 | Earlier builds |
+|---|---|---|---|
+| BF3 BFB | `3.6.0-86_26.10` | `3.5.0-89_26.07` | `3.4.1-12_26.04` |
+| HBN chart and image | `3.6.0`, `3.6.0-doca3.6.0` | `3.4.0`, `3.4.0-doca3.4.0` | `3.4.0`, `3.4.0-doca3.4.0` |
+| DTS chart | `1.27.8` | `1.25.5` | `1.25.5` |
 
-To keep a site on the earlier versions, pin all three in `nicoApiSiteConfig` in `overrides/nico.yaml`:
+BFB 3.6.0's UEFI 4.17 drops the IPMB bus `i2c-5` on a `Moonraker` BlueField-3, so its DPU never reports its OS version to the BMC and DPF's firmware check blocks it. Pin all three in `nicoApiSiteConfig` in `overrides/nico.yaml`:
 
 ```toml
 [dpf.deployments.bf3]
-bfb_url = "https://content.mellanox.com/BlueField/BFBs/Ubuntu24.04/bf-bundle-3.4.1-12_26.04_ubuntu-24.04_64k_prod.bfb"
+bfb_url = "https://content.mellanox.com/BlueField/BFBs/Ubuntu24.04/bf-bundle-3.5.0-89_26.07_ubuntu-24.04_64k_prod.bfb"
 flavor_name = "carbide-dpu-flavor"
 deployment_name = "nico-deployment-v2"
 node_label_key = "carbide.nvidia.com/controlled.node.v2"
