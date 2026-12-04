@@ -15,7 +15,7 @@ The NICo build in `versions.yaml`, `v2.4.0-vcluster.exp.2`, is NICo `v2.4.0` plu
 
 | PR | Adds | Database change | Turn it on |
 |---|---|---|---|
-| [#105](https://github.com/loft-sh/vcluster-platform-nico/pull/105) | Site explorer reads each BMC's clock. More than 60 s off, it raises `BmcClockOutOfSync` and turns BMC NTP back on with the site's servers, at most once every 10 minutes | No | `ntp_servers` in the NICo site config |
+| [#105](https://github.com/loft-sh/vcluster-platform-nico/pull/105) | Site explorer reads each BMC's clock. More than 60 s off, it raises `BmcClockOutOfSync` and turns BMC NTP back on with the site's servers, at most once every 10 minutes. In this build the skew includes the BMC's exploration time, so a slow BMC such as a Lenovo XCC reads 40 to 75 s behind with a correct clock and can get the alert. The alert has no classification: it blocks no allocation and leaves the host state alone. A DPU BMC that resets its clock after a reboot is still to prove | No | `ntp_servers` in the NICo site config |
 | [#104](https://github.com/loft-sh/vcluster-platform-nico/pull/104) | Power cycles the host once when a DPU stays down after its BFB install | No | Off on every site: `host_power_cycle_after_install = false` under `[dpf]`. It fires while the BFB installer still runs |
 | [#84](https://github.com/loft-sh/vcluster-platform-nico/pull/84) | Site checks report result format v2: catalog signal IDs, limits with their source and a result per check | No | Always on |
 
