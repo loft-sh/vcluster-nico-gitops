@@ -1,6 +1,6 @@
 # Experimental
 
-The NICo build in `versions.yaml`, `v2.4.0-vcluster.exp.1`, is NICo `v2.4.0` plus the upstream PRs below.
+The NICo build in `versions.yaml`, `v2.4.0-vcluster.exp.2`, is NICo `v2.4.0` plus the upstream PRs and fork changes below.
 
 ## Open upstream
 
@@ -10,6 +10,14 @@ The NICo build in `versions.yaml`, `v2.4.0-vcluster.exp.1`, is NICo `v2.4.0` plu
 | [#9803](https://github.com/dsx-ai-factory/infra-controller/pull/9803) | Scout ships `nerdctl` and unpacks images for its `native` snapshotter, so container validation plugins start | No | Always on |
 | [#9804](https://github.com/dsx-ai-factory/infra-controller/pull/9804) | REST registers a validation plugin with its test, and verifies, approves for full host access, enables and disables a test revision | No | Always on, for the Provider Admin role |
 | [libredfish#184](https://github.com/dsx-ai-factory/libredfish/pull/184) | Lenovo: skips the boot order change when the pending order already matches | No | Always on |
+
+## Fork only
+
+| PR | Adds | Database change | Turn it on |
+|---|---|---|---|
+| [#105](https://github.com/loft-sh/vcluster-platform-nico/pull/105) | Site explorer reads each BMC's clock. More than 60 s off, it raises `BmcClockOutOfSync` and turns BMC NTP back on with the site's servers, at most once every 10 minutes | No | `ntp_servers` in the NICo site config |
+| [#104](https://github.com/loft-sh/vcluster-platform-nico/pull/104) | Power cycles the host once when a DPU stays down after its BFB install | No | Off on every site: `host_power_cycle_after_install = false` under `[dpf]`. It fires while the BFB installer still runs |
+| [#84](https://github.com/loft-sh/vcluster-platform-nico/pull/84) | Site checks report result format v2: catalog signal IDs, limits with their source and a result per check | No | Always on |
 
 ## Merged on upstream main
 
@@ -54,4 +62,4 @@ To move a running DPU site, follow [Upgrade a DPU site to NICo 2.4.0 and DPF v30
 
 ## vCluster Platform
 
-The global Platform and each site's agent run `ghcr.io/loft-sh/vcluster-platform-experimental:5.0.0-rc.1-next.exp.39` on the stock `5.0.0-rc.1` chart. Both are in `versions.yaml`. For the stock build, set `image` to `ghcr.io/loft-sh/vcluster-platform:5.0.0-rc.1` and run the generator.
+The global Platform and each site's agent run `ghcr.io/loft-sh/vcluster-platform-experimental:5.0.0-rc.1-next.exp.42` on the stock `5.0.0-rc.1` chart. Both are in `versions.yaml`. For the stock build, set `image` to `ghcr.io/loft-sh/vcluster-platform:5.0.0-rc.1` and run the generator.

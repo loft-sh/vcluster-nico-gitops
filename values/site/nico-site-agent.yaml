@@ -1,7 +1,7 @@
 global:
   image:
     repository: ghcr.io/loft-sh/vcluster-platform-nico
-    tag: v2.4.0-vcluster.exp.1
+    tag: v2.4.0-vcluster.exp.2
   imagePullSecrets: []
   certificate:
     issuerRef:

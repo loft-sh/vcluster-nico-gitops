@@ -62,7 +62,7 @@ curl -sk -u root:<password> -X PATCH -H 'Content-Type: application/json' \
   https://<dpu-bmc>/redfish/v1/Managers/Bluefield_BMC/NetworkProtocol
 ```
 
-`timedatectl` on the BMC then shows `System clock synchronized: yes`. Check it again after the BFB 3.6.0 install in step 8, because the BMC firmware update can turn NTP off.
+`timedatectl` on the BMC then shows `System clock synchronized: yes`. Also list the same addresses as `ntp_servers` in the NICo site config. NICo then turns BMC NTP back on when a BMC clock drifts more than 60 s, which covers a BMC firmware update that turns NTP off.
 
 ## 3. Delete the Lenovo migration row
 
@@ -132,7 +132,7 @@ nico-admin-cli dpu reprovision set --id <dpu-machine-id> --update-message "BFB 3
 ```
 
 The first 3.6.0 install also flashes the DPU BMC and CEC and reboots them. Watch for two stalls:
-- The DPU stays in `OS Installing` with BootProgress `OsStarting` and the DPU system `PoweringOn` after the BMC reboot. The Arm needs a host power cycle: `nico-admin-cli bmc-machine admin-power-control --machine <host-id> --action force-off`, then `--action on`.
+- The DPU stays in `OS Installing` with BootProgress `OsStarting` and the DPU system `PoweringOn` after the BMC reboot. Once the BFB installer has finished, about 20 to 25 minutes after `BFBTransferred`, the Arm needs a host power cycle: `nico-admin-cli bmc-machine admin-power-control --machine <host-id> --action force-off`, then `--action on`. Keep `host_power_cycle_after_install = false` under `[dpf]`; NICo's own power cycle fires while the installer still runs.
 - DPF logs HTTP 401 for the DPU BMC. Its clock is behind; check NTP (step 2) and set the time.
 
 The DPU then joins the DPU cluster with kubelet `v1.34.13` and returns to Ready. A reinstall takes the host's network down, so verify each host before the next.
