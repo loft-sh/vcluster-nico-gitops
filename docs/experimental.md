@@ -1,12 +1,12 @@
 # Experimental
 
-The NICo build in `versions.yaml`, `v2.4.0-vcluster.exp.2`, is NICo `v2.4.0` plus the upstream PRs and fork changes below.
+The NICo build in `versions.yaml`, `v2.4.0-vcluster.exp.4`, is NICo `v2.4.0` plus the upstream PRs and fork changes below.
 
 ## Open upstream
 
 | PR | Adds | Database change | Turn it on |
 |---|---|---|---|
-| [#8244](https://github.com/dsx-ai-factory/infra-controller/pull/8244) | The BIOS step waits until the host boots again | No | Always on. The first DPU restart delay is off unless you set `dpu_first_restart_delay` under `[machine_state_controller]` |
+| [#8244](https://github.com/dsx-ai-factory/infra-controller/pull/8244) | The BIOS step waits until the host boots again after this BIOS attempt; an older boot doesn't count. The DPU restart retries start after the first restart delay | No | Always on. The first DPU restart delay is off unless you set `dpu_first_restart_delay` under `[machine_state_controller]` |
 | [#9803](https://github.com/dsx-ai-factory/infra-controller/pull/9803) | Scout ships `nerdctl` and unpacks images for its `native` snapshotter, so container validation plugins start | No | Always on |
 | [#9804](https://github.com/dsx-ai-factory/infra-controller/pull/9804) | REST registers a validation plugin with its test, and verifies, approves for full host access, enables and disables a test revision | No | Always on, for the Provider Admin role |
 | [libredfish#184](https://github.com/dsx-ai-factory/libredfish/pull/184) | Lenovo: skips the boot order change when the pending order already matches | No | Always on |
@@ -15,7 +15,8 @@ The NICo build in `versions.yaml`, `v2.4.0-vcluster.exp.2`, is NICo `v2.4.0` plu
 
 | PR | Adds | Database change | Turn it on |
 |---|---|---|---|
-| [#105](https://github.com/loft-sh/vcluster-platform-nico/pull/105) | Site explorer reads each BMC's clock. More than 60 s off, it raises `BmcClockOutOfSync` and turns BMC NTP back on with the site's servers, at most once every 10 minutes. In this build the skew includes the BMC's exploration time, so a slow BMC such as a Lenovo XCC reads 40 to 75 s behind with a correct clock and can get the alert. The alert has no classification: it blocks no allocation and leaves the host state alone. A DPU BMC that resets its clock after a reboot is still to prove | No | `ntp_servers` in the NICo site config |
+| [#105](https://github.com/loft-sh/vcluster-platform-nico/pull/105) | Site explorer reads each BMC's clock. More than 60 s off, it raises `BmcClockOutOfSync` and turns BMC NTP back on with the site's servers, at most once every 10 minutes. The skew counts only time outside the BMC's Manager read, so a slow BMC response adds nothing to it. The alert has no classification: it blocks no allocation and leaves the host state alone. A DPU BMC that resets its clock after a reboot is still to prove | No | `ntp_servers` in the NICo site config |
+| [#108](https://github.com/loft-sh/vcluster-platform-nico/pull/108) | REST machine validation results take a `validationId` query parameter and return that run only, so a machine with a long result history stays readable | No | Always on |
 | [#104](https://github.com/loft-sh/vcluster-platform-nico/pull/104) | Power cycles the host once when a DPU stays down after its BFB install | No | Off on every site: `host_power_cycle_after_install = false` under `[dpf]`. It fires while the BFB installer still runs |
 | [#84](https://github.com/loft-sh/vcluster-platform-nico/pull/84) | Site checks report result format v2: catalog signal IDs, limits with their source and a result per check | No | Always on |
 
@@ -62,4 +63,4 @@ To move a running DPU site, follow [Upgrade a DPU site to NICo 2.4.0 and DPF v30
 
 ## vCluster Platform
 
-The global Platform and each site's agent run `ghcr.io/loft-sh/vcluster-platform-experimental:5.0.0-rc.1-next.exp.42` on the stock `5.0.0-rc.1` chart. Both are in `versions.yaml`. For the stock build, set `image` to `ghcr.io/loft-sh/vcluster-platform:5.0.0-rc.1` and run the generator.
+The global Platform and each site's agent run `ghcr.io/loft-sh/vcluster-platform-experimental:5.0.0-rc.1-next.exp.57` on the stock `5.0.0-rc.1` chart. Both are in `versions.yaml`. For the stock build, set `image` to `ghcr.io/loft-sh/vcluster-platform:5.0.0-rc.1` and run the generator.

@@ -48,7 +48,7 @@ spec:
   chart:
     spec:
       chart: nico
-      version: 2.4.0-vcluster.exp.2
+      version: 2.4.0-vcluster.exp.4
       sourceRef:
         kind: HelmRepository
         name: nico
@@ -97,7 +97,7 @@ spec:
   chart:
     spec:
       chart: nico-rest-site-agent
-      version: 2.4.0-vcluster.exp.2
+      version: 2.4.0-vcluster.exp.4
       sourceRef:
         kind: HelmRepository
         name: nico
