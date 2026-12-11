@@ -19,7 +19,7 @@ Sites need outbound 443, 8100 and 7233 to these.
 ## Vault, per site
 
 1. A KV v2 mount, e.g. `nico-kv`.
-2. A PKI mount, e.g. `nico-pki`, with a role, e.g. `nico-cluster`.
+2. A PKI mount, e.g. `nico-pki`, with a role, e.g. `nico-cluster`, with `key_type=ec` and `key_bits=256`. NICo has Vault generate its machine certificates with this role, which Vault refuses for `key_type=any`. The ECDSA certificates cert-manager requests still sign on it: for EC keys, `key_bits` is a minimum.
 3. Kubernetes auth, with a role for the service account `cert-manager-vault` in `cert-manager` that can sign on that role.
 4. A token for NICo with this policy:
 

@@ -23,6 +23,15 @@ check "every Certificate in nico-system Ready" kubectl -n nico-system wait certi
 check "nico-api available" kubectl -n nico-system wait deploy/nico-api --for=condition=Available --timeout=300s
 has "nico-api logged in to Vault with the static token" "successfully refreshed vault token" \
   kubectl -n nico-system logs deploy/nico-api --tail=-1
+# nico-api has Vault generate machine certificates (pki issue), which a role with key_type any refuses.
+issue_machine_cert() {
+  local token pod=deploy/vault
+  [ "$ENV" = site-vault ] && pod=vault-0
+  token=$(kubectl -n nico-system get secret nico-vault-token -o jsonpath='{.data.token}' | base64 -d) || return 1
+  kubectl -n vault exec "$pod" -- env VAULT_TOKEN="$token" vault write -field=private_key_type \
+    nico-pki/issue/nico-cluster uri_sans=spiffe://nico-e2e/machine ttl=1h
+}
+has "nico-api's Vault token issues a machine certificate" "^ec$" issue_machine_cert
 has "NICo migrations applied" "^[1-9]" \
   kubectl -n nico-system exec nico-postgres-0 -- psql -U postgres -d nico -At -c "select count(*) from _sqlx_migrations"
 has "site agent installed, waiting for registration" "nico-rest-site-agent" \
