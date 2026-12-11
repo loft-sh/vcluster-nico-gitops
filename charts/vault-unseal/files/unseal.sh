@@ -53,7 +53,7 @@ configure() {
     v -X POST "$LEADER/v1/$PKI_MOUNT/root/generate/internal" -d "$(jq -n --arg cn "$PKI_COMMON_NAME" '{common_name: $cn, ttl: "87600h"}')" >/dev/null || return 1
   fi
   v -X POST "$LEADER/v1/$PKI_MOUNT/roles/$PKI_ROLE" -d '{"allow_any_name": true, "enforce_hostnames": false, "allow_ip_sans": true,
-    "allowed_uri_sans": "spiffe://*", "require_cn": false, "use_csr_common_name": true, "use_csr_sans": true, "key_type": "any", "max_ttl": "8760h"}' >/dev/null || return 1
+    "allowed_uri_sans": "spiffe://*", "require_cn": false, "use_csr_common_name": true, "use_csr_sans": true, "key_type": "ec", "key_bits": 256, "max_ttl": "8760h"}' >/dev/null || return 1
 
   auths=$(v "$LEADER/v1/sys/auth") || return 1
   mounted "$auths" "$AUTH_MOUNT" || v -X POST "$LEADER/v1/sys/auth/$AUTH_MOUNT" -d '{"type": "kubernetes"}' >/dev/null || return 1
