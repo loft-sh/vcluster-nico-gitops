@@ -16,7 +16,7 @@
    ```bash
    scripts/connect-site.sh --global-context <global> --site-context <site> --name <site>
    ```
-5. Add the site to the global `nico-provider.yaml` override, with its node types. Instance type IDs come from `GET /v2/org/<org>/nico/instance/type?siteId=<id>`.
+5. Add the site to the global `nico-provider.yaml` override, with its node types. Instance type IDs come from `GET /v2/org/<org>/nico/instance/type?siteId=<id>`. For network environments, also set `siteIPBlockID`: the site's parent IP block in NICo REST (`POST /v2/org/<org>/nico/ipblock`), which the Platform carves each tenant's addresses from.
 
 Don't add a second issuer for the provider org in `nico-rest.yaml`. That reserves the org name and the Platform can no longer use it.
 
