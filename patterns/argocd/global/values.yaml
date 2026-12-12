@@ -112,6 +112,11 @@ components:
   namespace: vcluster-platform
   wave: 5
   serverSideDiff: true
+  ignoreDifferences:
+  - group: management.loft.sh
+    kind: NodeProvider
+    jsonPointers:
+    - /metadata/labels
   source:
     gitops: true
     path: charts/nico-provider

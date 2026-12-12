@@ -6,6 +6,7 @@ applicationSet:
   replicas: 0
 configs:
   cm:
+    resource.respectRBAC: normal
     resource.customizations.health.argoproj.io_Application: |
       hs = {}
       hs.status = "Progressing"
