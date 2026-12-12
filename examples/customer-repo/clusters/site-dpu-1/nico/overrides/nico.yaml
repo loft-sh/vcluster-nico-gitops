@@ -36,6 +36,9 @@ nico-api:
       enable_route_servers = true
       attestation_enabled = false
 
+      [machine_updater]
+      max_concurrent_machine_updates_absolute = 1
+
       [machine_state_controller]
       full_lockdown_recovery_enabled = false
 
