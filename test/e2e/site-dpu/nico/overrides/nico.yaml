@@ -36,6 +36,9 @@ nico-api:
       enable_route_servers = true
       attestation_enabled = false
 
+      [machine_updater]
+      max_concurrent_machine_updates_absolute = 1
+
       [pools.lo-ip]
       type = "ipv4"
       ranges = [{ start = "10.0.0.0", end = "10.0.1.0" }]
@@ -57,34 +60,35 @@ nico-api:
 
       [dpf]
       enabled = true
+      host_power_cycle_after_install = false
 
       [dpf.services.dpu_agent]
       helm_repo_url = "oci://ghcr.io/loft-sh/vcluster-platform-nico/charts"
       helm_chart = "nico-dpu-agent"
-      helm_version = "2.4.0-rc.11.vcluster.5"
+      helm_version = "2.4.0-vcluster.exp.4"
       docker_repo_url = "ghcr.io/loft-sh/vcluster-platform-nico/forge-dpu-agent"
-      docker_image_tag = "v2.4.0-rc.11.vcluster.5"
+      docker_image_tag = "v2.4.0-vcluster.exp.4"
 
       [dpf.services.dhcp_server]
       helm_repo_url = "oci://ghcr.io/loft-sh/vcluster-platform-nico/charts"
       helm_chart = "nico-dhcp-server"
-      helm_version = "2.4.0-rc.11.vcluster.5"
+      helm_version = "2.4.0-vcluster.exp.4"
       docker_repo_url = "ghcr.io/loft-sh/vcluster-platform-nico/forge-dhcp-server"
-      docker_image_tag = "v2.4.0-rc.11.vcluster.5"
+      docker_image_tag = "v2.4.0-vcluster.exp.4"
 
       [dpf.services.fmds]
       helm_repo_url = "oci://ghcr.io/loft-sh/vcluster-platform-nico/charts"
       helm_chart = "nico-fmds"
-      helm_version = "2.4.0-rc.11.vcluster.5"
+      helm_version = "2.4.0-vcluster.exp.4"
       docker_repo_url = "ghcr.io/loft-sh/vcluster-platform-nico/carbide-fmds"
-      docker_image_tag = "v2.4.0-rc.11.vcluster.5"
+      docker_image_tag = "v2.4.0-vcluster.exp.4"
 
       [dpf.services.otel]
       helm_repo_url = "oci://ghcr.io/loft-sh/vcluster-platform-nico/charts"
       helm_chart = "nico-otelcol"
-      helm_version = "2.4.0-rc.11.vcluster.5"
+      helm_version = "2.4.0-vcluster.exp.4"
       docker_repo_url = "ghcr.io/loft-sh/vcluster-platform-nico/otelcol-contrib"
-      docker_image_tag = "v2.4.0-rc.11.vcluster.5"
+      docker_image_tag = "v2.4.0-vcluster.exp.4"
 
       [dpf.services.otel.extra_helm_values.transceiverExporter.image]
       repository = "ghcr.io/loft-sh/vcluster-platform-nico/transceiver-exporter"

@@ -118,7 +118,7 @@ spec:
   chart:
     spec:
       chart: dpf-operator
-      version: v26.4.0
+      version: v30.0.0
       sourceRef:
         kind: HelmRepository
         name: doca

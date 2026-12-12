@@ -59,7 +59,7 @@ components:
   source:
     repoURL: https://helm.ngc.nvidia.com/nvidia/doca
     chart: dpf-operator
-    targetRevision: v26.4.0
+    targetRevision: v30.0.0
   valueFiles:
   - $gitops/values/site-dpu/dpf-operator.yaml
   - $env/{path}/overrides/dpf-operator.yaml

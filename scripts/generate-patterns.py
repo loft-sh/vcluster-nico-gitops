@@ -50,7 +50,9 @@ COMPONENTS = {
                                                                    '.metadata.annotations["metallb.io/ip-allocated-from-pool"]']},
                          {"kind": "PersistentVolumeClaim", "jsonPointers": ["/spec/storageClassName", "/spec/volumeName"]}], settings=[("platformHost", "config.loftHost")]),
         dict(name="nico-provider", gitops="./charts/nico-provider", ns="vcluster-platform",
-             deps=["vcluster-platform", "nico-rest"], settings=[("nicoOrg", "org")]),
+             deps=["vcluster-platform", "nico-rest"],
+             argoIgnore=[{"group": "management.loft.sh", "kind": "NodeProvider", "jsonPointers": ["/metadata/labels"]}],
+             settings=[("nicoOrg", "org")]),
         dict(name="dpu-cluster", gitops="./charts/dpu-cluster", ns="vcluster-platform", deps=["vcluster-platform"]),
     ],
     "site-vault": [

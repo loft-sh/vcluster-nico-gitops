@@ -43,7 +43,10 @@ Sites need outbound 443, 8100 and 7233 to these.
 
 The layers order their Applications with sync waves. Argo CD only waits for an Application to be healthy if it checks Application health, so add this to `argocd-cm`. Without it, a layer can sync before cert-manager is ready and stall.
 
+Newer Platform versions refuse to list some of their kinds to Argo CD. `resource.respectRBAC: normal` makes Argo CD skip those kinds. Without it, Argo CD stops syncing the whole cluster. On a running Argo CD, restart the application controller after you add it.
+
 ```yaml
+resource.respectRBAC: normal
 resource.customizations.health.argoproj.io_Application: |
   hs = {}
   hs.status = "Progressing"

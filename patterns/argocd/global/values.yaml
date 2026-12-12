@@ -50,7 +50,7 @@ components:
   source:
     repoURL: ghcr.io/loft-sh/vcluster-platform-nico/charts
     chart: temporal
-    targetRevision: 2.4.0-rc.11.vcluster.5
+    targetRevision: 2.4.0-vcluster.exp.4
   valueFiles:
   - values.yaml
   - values-kind.yaml
@@ -74,7 +74,7 @@ components:
   source:
     repoURL: ghcr.io/loft-sh/vcluster-platform-nico/charts
     chart: nico-rest
-    targetRevision: 2.4.0-rc.11.vcluster.5
+    targetRevision: 2.4.0-vcluster.exp.4
   valueFiles:
   - $gitops/values/global/nico-rest.yaml
   - $env/{path}/overrides/nico-rest.yaml
@@ -112,6 +112,11 @@ components:
   namespace: vcluster-platform
   wave: 5
   serverSideDiff: true
+  ignoreDifferences:
+  - group: management.loft.sh
+    kind: NodeProvider
+    jsonPointers:
+    - /metadata/labels
   source:
     gitops: true
     path: charts/nico-provider

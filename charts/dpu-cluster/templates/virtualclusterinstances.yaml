@@ -33,6 +33,11 @@ spec:
           kubelet:
             config:
               cgroupDriver: systemd
+              crashLoopBackOff: null
+              imagePullCredentialsVerificationPolicy: null
+              featureGates:
+                KubeletCrashLoopBackOffMax: false
+                KubeletEnsureSecretPulledImages: false
         networking:
           serviceCIDR: {{ $.Values.serviceCIDR }}
           podCIDR: {{ $.Values.podCIDR }}
