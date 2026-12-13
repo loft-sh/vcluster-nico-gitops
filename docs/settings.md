@@ -38,6 +38,6 @@ Each cluster has a `nico/settings.yaml`. Anything else goes in `nico/overrides/<
 ## Overrides you'll need
 
 - `nico.yaml` (site): the NICo site config. Start from the example. `dhcp_servers` takes IP addresses, not names.
-- `nico-provider.yaml` (global): one entry per site.
+- `nico-provider.yaml` (global): one entry per site. A site's `properties` become the node provider's properties, which every network environment and node claim of the site inherits. For example, `nico.vcluster.com/nvlink-partition: auto` gives each network environment its own NVLink partition.
 
 Helm replaces lists. If you add an issuer in `nico-rest.yaml`, keep the Platform issuer first.

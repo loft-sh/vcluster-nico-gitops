@@ -7,6 +7,10 @@ metadata:
   name: {{ .name }}
 spec:
   displayName: {{ .displayName | default .name }}
+  {{- with .properties }}
+  properties:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   nico:
     endpoint: {{ .restEndpoint | default $.Values.restEndpoint }}
     org: {{ .org | default $.Values.org }}
