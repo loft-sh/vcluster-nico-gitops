@@ -66,6 +66,10 @@ configure() {
 path "$KV_MOUNT/data/machines/*"     { capabilities = ["create", "read", "update", "patch", "delete", "list"] }
 path "$KV_MOUNT/metadata/machines/*" { capabilities = ["read", "list", "delete"] }
 path "$KV_MOUNT/data/nico/*"         { capabilities = ["read", "list"] }
+path "$KV_MOUNT/data/switch_nvos/*"     { capabilities = ["create", "read", "update", "patch", "delete", "list"] }
+path "$KV_MOUNT/metadata/switch_nvos/*" { capabilities = ["read", "list", "delete"] }
+path "$KV_MOUNT/data/racks/*"           { capabilities = ["create", "read", "update", "patch", "delete", "list"] }
+path "$KV_MOUNT/metadata/racks/*"       { capabilities = ["read", "list", "delete"] }
 path "$PKI_MOUNT/sign/$PKI_ROLE"     { capabilities = ["create", "update"] }
 path "$PKI_MOUNT/issue/$PKI_ROLE"    { capabilities = ["create", "update"] }
 path "$PKI_MOUNT/cert/ca"            { capabilities = ["read"] }

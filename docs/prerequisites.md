@@ -27,6 +27,10 @@ Sites need outbound 443, 8100 and 7233 to these.
    path "nico-kv/data/machines/*"     { capabilities = ["create", "read", "update", "patch", "delete", "list"] }
    path "nico-kv/metadata/machines/*" { capabilities = ["read", "list", "delete"] }
    path "nico-kv/data/nico/*"         { capabilities = ["read", "list"] }
+   path "nico-kv/data/switch_nvos/*" { capabilities = ["create", "read", "update", "patch", "delete", "list"] }
+   path "nico-kv/metadata/switch_nvos/*" { capabilities = ["read", "list", "delete"] }
+   path "nico-kv/data/racks/*" { capabilities = ["create", "read", "update", "patch", "delete", "list"] }
+   path "nico-kv/metadata/racks/*" { capabilities = ["read", "list", "delete"] }
    path "nico-pki/sign/nico-cluster"  { capabilities = ["create", "update"] }
    path "nico-pki/issue/nico-cluster" { capabilities = ["create", "update"] }
    path "nico-pki/cert/ca"            { capabilities = ["read"] }
