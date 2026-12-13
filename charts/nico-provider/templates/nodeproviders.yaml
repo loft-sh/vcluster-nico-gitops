@@ -1,5 +1,6 @@
 {{- range .Values.sites }}
 {{- if .siteId }}
+{{- $site := . }}
 ---
 apiVersion: management.loft.sh/v1
 kind: NodeProvider
@@ -8,14 +9,33 @@ metadata:
 spec:
   displayName: {{ .displayName | default .name }}
   nico:
+    {{- with .sshConsole }}
+    # endpoints replaces the deprecated endpoint and insecureSkipTLSVerify, and the Platform refuses
+    # them next to it. endpoint is cleared rather than left out: a manager from an earlier
+    # client-side apply can still own it, and server-side apply keeps a field another manager owns.
+    endpoint: ""
+    endpoints:
+      api:
+        url: {{ $site.restEndpoint | default $.Values.restEndpoint }}
+        {{- if or $site.insecureSkipTLSVerify $.Values.insecureSkipTLSVerify }}
+        insecureSkipTLSVerify: true
+        {{- end }}
+      sshConsole:
+        {{- with .address }}
+        address: {{ . | quote }}
+        {{- end }}
+        hostKey: {{ required "sites[].sshConsole.hostKey is required" .hostKey | quote }}
+        role: {{ required "sites[].sshConsole.role is required" .role | quote }}
+    {{- else }}
     endpoint: {{ .restEndpoint | default $.Values.restEndpoint }}
+    {{- end }}
     org: {{ .org | default $.Values.org }}
     siteId: {{ .siteId }}
     {{- with .siteIPBlockID }}
     siteIPBlockID: {{ . }}
     {{- end }}
     networkMode: {{ .networkMode | default $.Values.networkMode }}
-    {{- if or .insecureSkipTLSVerify $.Values.insecureSkipTLSVerify }}
+    {{- if and (not .sshConsole) (or .insecureSkipTLSVerify $.Values.insecureSkipTLSVerify) }}
     insecureSkipTLSVerify: true
     {{- end }}
     identity:
