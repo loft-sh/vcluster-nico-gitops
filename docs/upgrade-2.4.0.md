@@ -94,11 +94,11 @@ Run it in the DPU cluster. It shows `crashLoopBackOff: {}`, no `imagePullCredent
 2. Set the DPFOperatorConfig: `deploymentMode: zero-trust`, `security.privilegedPodEnforcement: false`, no `provisioningController.registry.loadBalancerAddress`, `staticClusterManager.disable: false`. `deploymentMode` can't change once set.
 3. Wait for `status.version` `v26.8.0` with `Ready` and `PreUpgradeValidationReady` True.
 4. While DPF upgrades its DPU services, BGP drops on each DPU for a few minutes. NICo shows `BgpPeeringTor` alerts and the Platform shows the host in Error until it comes back.
-5. On one free host, reprovision its DPU through NICo, so NICo power-cycles the host when DPF asks:
+5. On one free host, reprovision its DPU through NICo. NICo then restarts the host by itself when DPF asks for it:
    ```bash
    nico-admin-cli dpu reprovision set --id <dpu-machine-id> --update-message "DPF v26.8 reinstall check"
    ```
-   `--update-message` adds the `HostUpdateInProgress` alert NICo requires first. Deleting the DPU object by hand also reinstalls it, but the DPU then waits in `WaitingForManualPowerCycleOrReboot`, because NICo power-cycles a host only during its own DPU flow.
+   `--update-message` adds the `HostUpdateInProgress` alert NICo requires first. Don't delete the DPU object by hand. That also reinstalls it, but NICo restarts the host only during its own DPU flow, so the DPU stays in `WaitingForManualPowerCycleOrReboot`.
    It passes when the DPU is `Ready`, `BFBTransferred` is True, the DPU is a Ready node in the DPU cluster, its BGP sessions are Established and the host is Ready in NICo.
 
 This is the last point of return. If the reinstall fails, go back to `v26.4.0`:
@@ -117,7 +117,7 @@ Move the chart and image to `v30.0.0`. Wait for `status.version` `v30.0.0` with 
 
 ## 7. NICo 2.4.0 with its DPU defaults
 
-Check one DPU of each board family on BFB 3.6.0 first. On a BlueField-3 that `bffamily` reports as `Moonraker`, BFB 3.6.0's UEFI 4.17 exposes only I2C bus `i2c-1`, while the board's IPMB slave bus is `i2c-5`. The DPU's `mlx_ipmid` then fails ("Could not open ipmi device"), the BMC never gets `DPU_BSP`, and DPF stops the DPU in DPU Cluster Config with `DPU BSP version  was not updated`. BFB 3.5.0's UEFI 4.16 keeps `i2c-5`, so put such sites on BFB 3.5.0, HBN 3.4 and DTS 1.25.5 with the pins in [BFB, HBN and DTS versions](dpu-management.md#bfb-hbn-and-dts-versions). DPF `v30.0.0` runs them; the pins only change the DPUs. The 3.5.0 install also flashes the DPU BMC to BF-26.07-8, so it can need the host power cycle in step 8.
+Check one DPU of each board family on BFB 3.6.0 first. On a BlueField-3 that `bffamily` reports as `Moonraker`, BFB 3.6.0's UEFI 4.17 exposes only I2C bus `i2c-1`, while the board's IPMB slave bus is `i2c-5`. The DPU's `mlx_ipmid` then fails ("Could not open ipmi device"), the BMC never gets `DPU_BSP`, and DPF stops the DPU in DPU Cluster Config with `DPU BSP version  was not updated`. BFB 3.5.0's UEFI 4.16 keeps `i2c-5`, so put such sites on BFB 3.5.0, HBN 3.4 and DTS 1.25.5 with the pins in [BFB, HBN and DTS versions](dpu-management.md#bfb-hbn-and-dts-versions). DPF `v30.0.0` runs them; the pins only change the DPUs. The 3.5.0 install also flashes the DPU BMC to BF-26.07-8, so it takes longer. See step 8.
 
 Roll NICo `v2.4.0` with no BFB, HBN or DTS pins. It deploys BFB `3.6.0-86_26.10`, HBN `3.6.0` and DTS `1.27.8`. Weave runs only on BlueField-4 Astra.
 
@@ -140,9 +140,16 @@ max_concurrent_machine_updates_absolute = 1
 - A host in use keeps its DPU image. After its tenant releases it and it is `Ready` again, NICo reinstalls it like any free host. NICo doesn't hold it back until then, so the next tenant can get it first, on the old image.
 - A reinstall started by hand with `dpu reprovision set` doesn't count against the limit.
 
-The first 3.6.0 install also flashes the DPU BMC and CEC and reboots them. Watch for two stalls:
-- The DPU stays in `OS Installing` with the DPU system `PoweringOn` after the BFB installer has finished. The Arm then needs a host power cycle. From `v2.4.1-vcluster.exp.1` on, NICo does it with `host_power_cycle_after_install = true` under `[dpf]`: once per install, 10 minutes after the installer printed its progress and then `Installation finished` on the DPU console, and only if the DPU OS is still down. Without both it never power cycles, and DPF fails the install after `osInstallTimeout`, 90 minutes. On `v2.4.0-vcluster.exp.4` and earlier, keep it `false` and do it by hand once the installer has finished, about 20 to 25 minutes after `BFBTransferred`: `nico-admin-cli bmc-machine admin-power-control --machine <host-id> --action force-off`, then `--action on`.
-- DPF logs HTTP 401 for the DPU BMC. Its clock is behind; check NTP (step 2) and set the time.
+An install that changes the DPU firmware also flashes the DPU BMC and CEC and reboots them. The first 3.6.0 install does that.
+
+**This install looks stuck, but it isn't.** With BFB 3.4.1 and 3.5.0 it took up to about 30 minutes after `BFBTransferred`. There is no measured time for BFB 3.6.0.
+
+- During that time the DPU stays in `OS Installing`, and the DPU system shows `PoweringOn` or `OsStarting`.
+- Don't turn off or restart the host before the 90 minutes of `osInstallTimeout` are over. Cutting the power while the installer runs breaks the install. NICo restarts the host by itself when the flow needs it.
+- The end shows as `INFO: Installation finished` on the DPU console. The DPU OS comes up a few minutes later. The boot loader prints a similar line early on; only the one with `INFO:` counts.
+- On `v2.4.0-vcluster.exp.4`, keep `host_power_cycle_after_install = false` under `[dpf]`, as the DPU example does. That build turns it on by default and cuts the power too early.
+
+If DPF logs HTTP 401 for the DPU BMC, its clock is behind. Check NTP (step 2) and set the time.
 
 The DPU then joins the DPU cluster with kubelet `v1.34.13` and returns to Ready. A reinstall takes the host's network down.
 
