@@ -1,6 +1,8 @@
 nico:
-  version: v2.4.0-vcluster.rc5.1.g3d8bdad7
-vcluster-platform: 5.0.0-rc.1
+  version: v2.4.1-vcluster.exp.7
+vcluster-platform:
+  chart: 5.1.0-alpha.1
+  image: ghcr.io/loft-sh/vcluster-platform-experimental:5.1.0-alpha.0-next.exp.7
 cert-manager: v1.20.2
 postgres: 14.5-alpine
 temporal-admin-tools: 1.26.2
@@ -9,10 +11,13 @@ vault:
   chart: 0.34.1
   image: 2.1.2
 dpf:
-  operator: v26.4.0
+  operator: v30.0.0
   argo-cd: 9.4.1
-  kamaji: 1.2.0
-  kamaji-image: v1.34.0-25.9.3
-  cfssl: v1.6.5
   maintenance-operator: 0.3.0
   node-feature-discovery: 0.18.3
+dpu-cluster:
+  vcluster: 0.38.0
+  kubernetes: v1.36.6
+opentelemetry-collector:
+  chart: 0.172.1
+  image: 0.159.0
