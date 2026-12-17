@@ -50,7 +50,7 @@ components:
   source:
     repoURL: ghcr.io/loft-sh/vcluster-platform-nico/charts
     chart: temporal
-    targetRevision: 2.4.0-vcluster.rc5.1.g3d8bdad7
+    targetRevision: 2.4.1-vcluster.exp.7
   valueFiles:
   - values.yaml
   - values-kind.yaml
@@ -74,7 +74,7 @@ components:
   source:
     repoURL: ghcr.io/loft-sh/vcluster-platform-nico/charts
     chart: nico-rest
-    targetRevision: 2.4.0-vcluster.rc5.1.g3d8bdad7
+    targetRevision: 2.4.1-vcluster.exp.7
   valueFiles:
   - $gitops/values/global/nico-rest.yaml
   - $env/{path}/overrides/nico-rest.yaml
@@ -100,7 +100,7 @@ components:
   source:
     repoURL: https://charts.loft.sh
     chart: vcluster-platform
-    targetRevision: 5.0.0-rc.1
+    targetRevision: 5.1.0-alpha.1
   valueFiles:
   - $gitops/values/global/vcluster-platform.yaml
   - $env/{path}/overrides/vcluster-platform.yaml
@@ -112,6 +112,11 @@ components:
   namespace: vcluster-platform
   wave: 5
   serverSideDiff: true
+  ignoreDifferences:
+  - group: management.loft.sh
+    kind: NodeProvider
+    jsonPointers:
+    - /metadata/labels
   source:
     gitops: true
     path: charts/nico-provider
@@ -120,3 +125,13 @@ components:
   settings:
   - key: nicoOrg
     path: org
+- name: dpu-cluster
+  releaseName: dpu-cluster
+  namespace: vcluster-platform
+  wave: 2
+  serverSideDiff: true
+  source:
+    gitops: true
+    path: charts/dpu-cluster
+  valueFiles:
+  - $env/{path}/overrides/dpu-cluster.yaml

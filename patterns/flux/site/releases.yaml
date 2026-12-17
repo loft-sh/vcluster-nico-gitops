@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: vcluster-platform
-      version: 5.0.0-rc.1
+      version: 5.1.0-alpha.1
       sourceRef:
         kind: HelmRepository
         name: loft
@@ -48,7 +48,7 @@ spec:
   chart:
     spec:
       chart: nico
-      version: 2.4.0-vcluster.rc5.1.g3d8bdad7
+      version: 2.4.1-vcluster.exp.7
       sourceRef:
         kind: HelmRepository
         name: nico
@@ -97,7 +97,7 @@ spec:
   chart:
     spec:
       chart: nico-rest-site-agent
-      version: 2.4.0-vcluster.rc5.1.g3d8bdad7
+      version: 2.4.1-vcluster.exp.7
       sourceRef:
         kind: HelmRepository
         name: nico

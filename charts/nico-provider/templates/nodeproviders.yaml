@@ -35,12 +35,26 @@ spec:
     siteIPBlockID: {{ . }}
     {{- end }}
     networkMode: {{ .networkMode | default $.Values.networkMode }}
+    {{- with .clusterRef }}
+    clusterRef:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- if .retainBmcCredentials }}
+    retainBmcCredentials: true
+    {{- end }}
+    {{- if .disablePluginTests }}
+    disablePluginTests: true
+    {{- end }}
     {{- if and (not .sshConsole) (or .insecureSkipTLSVerify $.Values.insecureSkipTLSVerify) }}
     insecureSkipTLSVerify: true
     {{- end }}
     identity:
       platformIssued:
         enabled: true
+    {{- with .netBox }}
+    netBox:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     {{- with .nodeTypes }}
     nodeTypes:
       {{- toYaml . | nindent 6 }}

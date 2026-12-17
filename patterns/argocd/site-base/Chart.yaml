@@ -3,4 +3,4 @@ name: nico-site-base-apps
 description: Argo CD applications for the NICo site base layer
 type: application
 version: 0.1.0
-appVersion: 2.4.0-rc.5
+appVersion: 2.4.1-vcluster.exp.7
